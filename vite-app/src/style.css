@@ -17,24 +17,28 @@ body {
     line-height: var(--line-height-base);
     font-size: var(--font-size-base);
     min-height: 100vh;
+}
 
-    display: grid;
-    grid-template-rows: auto 1fr auto;
-    grid-template-areas:
-        "header"
-        "main"
-        "footer";
+#root {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+main {
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: var(--container-max);
+    margin: 0 auto;
+    padding: var(--space-xl) var(--container-padding);
 }
 
 header {
-    grid-area: header;
-
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: var(--space-xl);
     flex-wrap: wrap;
-
     background: var(--color-surface);
     padding: var(--space-md) var(--space-2xl);
     box-shadow: var(--shadow-xl);
@@ -203,15 +207,51 @@ nav a.active {
 .burger-menu.active span:nth-child(3) {
     transform: translateY(-9px) rotate(-45deg);
 }
-main {
-    grid-area: main;
+
+/* ===== СТОРІНКА МІСЦЬ ===== */
+main.places-page {
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: 280px 1fr;
     gap: var(--space-xl);
-    max-width: var(--container-max);
-    margin: 0 auto;
-    padding: var(--space-xl) var(--container-padding);
+    align-items: start;
+    padding-top: var(--space-xl);
+}
+
+main.places-page .page-title,
+main.places-page .page-description {
+    grid-column: 1 / -1;
+}
+
+main.places-page .sidebar {
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
     width: 100%;
+}
+
+main.places-page .places-content {
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+    flex: 1;
+}
+
+main.places-page .places-list {
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: var(--space-lg);
+}
+
+@media (max-width: 768px) {
+    main.places-page {
+        grid-template-columns: 1fr;
+    }
+}
+
+.page-title,
+.page-description {
+    grid-column: 1 / -1;
 }
 
 main:has(.add-place-form) {
@@ -224,15 +264,6 @@ main:has(.add-place-form) .page-title,
 main:has(.add-place-form) .page-description {
     width: 100%;
     text-align: center;
-}
-
-.page-title,
-.page-description {
-    grid-column: 1 / -1;
-}
-
-main:has(.sidebar) {
-    grid-template-columns: 250px 1fr;
 }
 
 /* ===== СЕКЦІЇ ===== */
@@ -295,6 +326,15 @@ th {
 }
 
 /* ===== БІЧНА ПАНЕЛЬ ===== */
+.sidebar {
+    background: var(--color-surface);
+    padding: var(--space-lg);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    width: 280px;
+    flex-shrink: 0;
+}
+
 .sidebar > label {
     display: block;
     margin-bottom: var(--space-xs);
@@ -369,13 +409,6 @@ th {
     margin-top: var(--space-md);
 }
 
-.places-list h2 {
-    grid-column: 1 / -1;
-    color: var(--color-heading);
-    margin-bottom: 5px;
-    font-size: var(--font-size-2xl);
-}
-
 .place-card {
     display: flex;
     flex-direction: column;
@@ -441,6 +474,32 @@ th {
 
 .status-red {
     border-left-color: var(--color-danger);
+}
+
+.place-detail {
+    background: var(--color-surface);
+    padding: var(--space-xl);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.place-detail__image {
+    width: 100%;
+    max-height: 400px;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-lg);
+}
+
+.place-detail h2 {
+    color: var(--color-heading);
+    margin-bottom: var(--space-md);
+}
+
+.place-detail p {
+    margin-bottom: var(--space-sm);
 }
 
 /* ===== МОДАЛЬНЕ ВІКНО ===== */
@@ -736,9 +795,10 @@ fieldset label:has(input[type="checkbox"]:checked) {
     grid-template-columns: 1fr 1fr;
     gap: var(--space-md);
     margin-bottom: var(--space-md);
+    margin-top: 0;
 }
 
-.time-group > div {
+.time-group > span {
     display: flex;
     flex-direction: column;
 }
@@ -768,14 +828,21 @@ fieldset label:has(input[type="checkbox"]:checked) {
     transform: translateY(0);
 }
 
+.error-message {
+    color: var(--color-danger);
+    font-size: var(--font-size-sm);
+    margin-top: -10px;
+    margin-bottom: var(--space-md);
+    display: block;
+}
+
 /* ===== ПІДВАЛ ===== */
 footer {
-    grid-area: footer;
+    flex-shrink: 0;
     background: var(--color-primary-900);
     color: var(--color-neutral-50);
     text-align: center;
     padding: var(--space-xl) var(--container-padding);
-    margin-top: var(--space-2xl);
     border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
 }
 
@@ -800,16 +867,13 @@ footer p:last-child {
         font-size: var(--font-size-2xl);
     }
 
-    main:has(.sidebar) {
-        grid-template-columns: 1fr;
-    }
-
     .sidebar {
         order: -1;
+        width: 100%;
     }
 
     .places-list {
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); /* Картки трохи менші */
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     }
 
      .burger-menu {
@@ -905,7 +969,7 @@ footer p:last-child {
     }
 
     table, thead, tbody, th, td, tr {
-        display: block; /* Робимо всі елементи блочними */
+        display: block; 
     }
 
     caption {
