@@ -1,6 +1,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { type Place } from '../types';
+import ReviewSection from '../components/ReviewSection';
 
 function PlaceDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -36,8 +37,8 @@ function PlaceDetailPage() {
 
   return (
     <main>
-      <Link to="/places" style={{ display: 'inline-block', marginBottom: '20px', color: 'var(--color-primary-600)' }}>
-        ← Назад до місць
+      <Link to="/places" className="back-link">
+          ← Назад до місць
       </Link>
 
       <section className="place-detail">
@@ -54,6 +55,7 @@ function PlaceDetailPage() {
           <li>{place.hasAccessibleToilet ? '✅' : '❌'} Доступний туалет</li>
         </ul>
       </section>
+     <ReviewSection placeId={place.id} />
     </main>
   );
 }
