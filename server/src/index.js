@@ -3,6 +3,7 @@ import cors from 'cors';
 import { config } from './config/index.js';
 import placesRoutes from './routes/placesRoutes.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import './db/index.js';
 
 const app = express();
 
