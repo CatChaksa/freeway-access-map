@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { type Place } from '../types';
 import Filter from '../components/Filter';
 import PlaceList from '../components/PlaceList';
@@ -9,20 +9,33 @@ function PlacesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [search, setSearch] = useState('');
-  const [accessibility, setAccessibility] = useState('all');
+  const [search, setSearch] = useState(() => sessionStorage.getItem('placesSearch') || '');
+  const [accessibility, setAccessibility] = useState(() => sessionStorage.getItem('placesAccessibility') || 'all');
+  const [page, setPage] = useState(() => parseInt(sessionStorage.getItem('placesPage') || '1'));
 
+  const [totalPages, setTotalPages] = useState(1);
   const [selectedPlace, setSelectedPlace] = useState<Place | null>(null);
+
+  useEffect(() => {
+    sessionStorage.setItem('placesSearch', search);
+    sessionStorage.setItem('placesAccessibility', accessibility);
+    sessionStorage.setItem('placesPage', page.toString());
+  }, [search, accessibility, page]);
 
   useEffect(() => {
     const controller = new AbortController();
 
     async function loadData() {
+      setLoading(true);
       try {
-        const response = await fetch('/freeway-access-map/data/places.json', { signal: controller.signal });
+        const url = `http://localhost:3000/api/places?page=${page}&limit=10&accessibility=${accessibility}&search=${search}`;
+        const response = await fetch(url, { signal: controller.signal });
+        
         if (!response.ok) throw new Error('Помилка завантаження');
-        const data = await response.json();
-        setPlaces(data);
+        
+        const result = await response.json();
+        setPlaces(result.data);
+        setTotalPages(result.totalPages);
       } catch (err) {
         if (err instanceof Error && err.name !== 'AbortError') {
           setError(err.message);
@@ -33,44 +46,93 @@ function PlacesPage() {
     }
 
     loadData();
-
     return () => controller.abort();
+  }, [page, accessibility, search]);
+
+  useEffect(() => {
+    const savedScroll = sessionStorage.getItem('placesScroll');
+    if (savedScroll) {
+      window.scrollTo(0, parseInt(savedScroll));
+    }
+    const handleScroll = () => sessionStorage.setItem('placesScroll', window.scrollY.toString());
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const filteredPlaces = useMemo(() => {
-    return places.filter((place) => {
-      if (accessibility !== 'all' && place.accessibility !== accessibility) {
-        return false;
-      }
-      if (search) {
-        const query = search.toLowerCase().trim();
-        const name = place.name.toLowerCase();
-        const address = place.address.toLowerCase();
-        if (!name.includes(query) && !address.includes(query)) {
-          return false;
-        }
-      }
-      return true;
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
     });
-  }, [places, search, accessibility]);
+  }, [page]);
 
-  if (loading) return <p className="places-state places-state--loading">⏳ Завантаження місць...</p>;
+  const handleAccessibilityChange = (value: string) => {
+    setAccessibility(value);
+    setPage(1);
+  };
+
+  const handleSearchChange = (value: string) => {
+    setSearch(value);
+    setPage(1);
+  };
+
+  if (loading && places.length === 0) return <p className="places-state places-state--loading">⏳ Завантаження місць...</p>;
   if (error) return <p className="places-state places-state--error">❌ {error}</p>;
 
-   return (
+  return (
     <main className="places-page">
       <h2 className="page-title">Місця</h2>
       <p className="page-description">Перелік громадських місць з оцінкою доступності.</p>
 
       <Filter
         search={search}
-        setSearch={setSearch}
+        setSearch={handleSearchChange}
         accessibility={accessibility}
-        setAccessibility={setAccessibility}
+        setAccessibility={handleAccessibilityChange}
       />
 
       <section className="places-content">
-        <PlaceList places={filteredPlaces} onOpen={(place) => setSelectedPlace(place)} />
+        <PlaceList places={places} onOpen={(place) => setSelectedPlace(place)} />
+
+        <section className="pagination">
+          <button 
+            onClick={() => setPage(1)} 
+            disabled={page === 1}
+            className="page-btn"
+            title="На початок"
+          >
+            « Перша
+          </button>
+
+          <button 
+            onClick={() => setPage(p => Math.max(1, p - 1))} 
+            disabled={page === 1}
+            className="page-btn"
+          >
+            ← Назад
+          </button>
+
+          <span className="page-info">
+            Сторінка {page} з {totalPages}
+          </span>
+
+          <button 
+            onClick={() => setPage(p => Math.min(totalPages, p + 1))} 
+            disabled={page === totalPages}
+            className="page-btn"
+          >
+            Вперед →
+          </button>
+
+          <button 
+            onClick={() => setPage(totalPages)} 
+            disabled={page === totalPages}
+            className="page-btn"
+            title="В кінець"
+          >
+            Остання »
+          </button>
+        </section>
       </section>
 
       <Modal place={selectedPlace} onClose={() => setSelectedPlace(null)} />

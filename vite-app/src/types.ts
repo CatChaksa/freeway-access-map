@@ -1,20 +1,28 @@
 
 export type AccessibilityStatus = 'full' | 'partial' | 'none' | 'unknown';
 
+export interface AccessibilityCriteria {
+    id: string;
+    title: string;
+    value: string;
+}
+
 export interface Place {
     id: number;
     name: string;
     address: string;
-    accessibility: AccessibilityStatus;
+    accessibility: string;
     accessibilityLabel: string;
-    hours: string;
-    image: string;
     description: string;
-    hasRamp: boolean;
-    hasElevator: boolean;
-    hasAccessibleToilet: boolean;
-    lat?: number;
-    lng?: number;
+    image: string;
+    region?: string;
+    city?: string;
+    website?: string;
+    hours?: string;
+    hasRamp?: boolean;
+    hasElevator?: boolean;
+    hasAccessibleToilet?: boolean;
+    accessibility_criteria?: AccessibilityCriteria[];
 }
 
 export interface AppState {

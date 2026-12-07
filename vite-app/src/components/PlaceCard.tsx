@@ -12,7 +12,14 @@ const STATUS_CLASS: Record<string, string> = {
   none: 'status-red',
 };
 
+const PLACEHOLDERS = ['placeholder1.jpg', 'placeholder2.jpg', 'placeholder3.jpg'];
+
 function PlaceCard({ place, onOpen }: PlaceCardProps) {
+
+  const imageName = (place.image && place.image !== 'images/placeholder.jpg') 
+    ? place.image 
+    : PLACEHOLDERS[place.id % PLACEHOLDERS.length];
+
   return (
     <article
       className={`place-card ${STATUS_CLASS[place.accessibility] || ''}`}
@@ -27,11 +34,18 @@ function PlaceCard({ place, onOpen }: PlaceCardProps) {
         }
       }}
     >
-      <img src={`/freeway-access-map/${place.image}`} alt={`Фото: ${place.name}`} width="300" height="200" />
+      <img 
+        src={`/freeway-access-map/images/${imageName}`} 
+        alt={`Фото: ${place.name}`} 
+        width="300" 
+        height="200" 
+      />
       <h3>{place.name}</h3>
       <p><strong>Адреса:</strong> {place.address}</p>
-      <p><strong>Рівень доступності:</strong> {place.accessibilityLabel}</p>
-      <p><strong>Години роботи:</strong> {place.hours}</p>
+
+      {place.description && (
+          <p><strong>Рейтинг доступності:</strong> {place.description.split('Рейтинг доступності: ')[1] || 'Немає'}</p>
+      )}
       <Link to={`/place/${place.id}`} onClick={(e) => e.stopPropagation()}>Детальніше →</Link>
     </article>
   );

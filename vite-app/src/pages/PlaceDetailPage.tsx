@@ -1,6 +1,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { type Place } from '../types';
+import EditPlaceForm from '../components/EditPlaceForm';
 import ReviewSection from '../components/ReviewSection';
 
 function PlaceDetailPage() {
@@ -8,20 +9,15 @@ function PlaceDetailPage() {
   const [place, setPlace] = useState<Place | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
 
   useEffect(() => {
     async function loadPlace() {
       try {
-        const response = await fetch('/freeway-access-map/data/places.json');
+        const response = await fetch(`http://localhost:3000/api/places/${id}`);
         if (!response.ok) throw new Error('Помилка завантаження');
-        const data: Place[] = await response.json();
-        const foundPlace = data.find((p) => p.id === Number(id));
-        
-        if (foundPlace) {
-          setPlace(foundPlace);
-        } else {
-          setError('Місце не знайдено');
-        }
+        const data: Place = await response.json();
+        setPlace(data);
       } catch (err) {
         setError('Не вдалося завантажити дані');
       } finally {
@@ -35,27 +31,79 @@ function PlaceDetailPage() {
   if (error) return <p className="places-state places-state--error">❌ {error}</p>;
   if (!place) return null;
 
+
+
   return (
     <main>
       <Link to="/places" className="back-link">
-          ← Назад до місць
+        ← Назад до місць
       </Link>
 
       <section className="place-detail">
-        <img src={`/freeway-access-map/${place.image}`} alt={place.name} className="place-detail__image" />
-        <h2>{place.name}</h2>
-        <p><strong>Адреса:</strong> {place.address}</p>
-        <p><strong>Рівень доступності:</strong> {place.accessibilityLabel}</p>
-        <p><strong>Години роботи:</strong> {place.hours}</p>
-        <p>{place.description}</p>
+        {isEditing ? (
+          <EditPlaceForm 
+            place={place} 
+            onSave={(updated) => {
+              setPlace(updated);
+              setIsEditing(false);
+            }} 
+            onCancel={() => setIsEditing(false)} 
+          />
+        ) : (
+          <>
+            <img 
+              src={`/freeway-access-map/images/${place.image && place.image !== 'images/placeholder.jpg' ? place.image : 'placeholder1.jpg'}`} 
+              alt={place.name} 
+              className="place-detail__image" 
+            />
+            <header className="place-detail__header">
+                <h2>{place.name}</h2>
+                <button className="edit-btn" onClick={() => setIsEditing(true)} title="Редагувати">
+                    ✏️
+                </button>
+            </header>
+            
+            <p><strong>Адреса:</strong> {place.address}</p>
+            <p><strong>Область:</strong> {place.region || '—'}</p>
+            <p><strong>Місто:</strong> {place.city || '—'}</p>
+            <p>
+              <strong>Тип закладу:</strong> {place.description ? place.description.split('Рейтинг')[0].replace('Тип: ', '').trim() : '—'}
+            </p>
+            <p>
+              <strong>Рейтинг доступності:</strong> {place.description ? (place.description.split('Рейтинг доступності: ')[1] || '—') : '—'}
+            </p>
+            <p><strong>Години роботи:</strong> {place.hours || '—'}</p>
+            <p>
+              <strong>Сайт:</strong> {place.website ? <a href={place.website} target="_blank" rel="noopener noreferrer">{place.website}</a> : '—'}
+            </p>
 
-        <ul className="modal__features">
-          <li>{place.hasRamp ? '✅' : '❌'} Пандус</li>
-          <li>{place.hasElevator ? '✅' : '❌'} Ліфт</li>
-          <li>{place.hasAccessibleToilet ? '✅' : '❌'} Доступний туалет</li>
-        </ul>
+            {place.accessibility_criteria && place.accessibility_criteria.length > 0 && (
+                <section className="accessibility-details">
+                    <details>
+                        <summary className="accessibility-summary">
+                            <strong>Деталі доступності</strong> 
+                            <span className="criteria-count">({place.accessibility_criteria.length} пунктів)</span>
+                        </summary>
+                        <ul className="criteria-list">
+                            {place.accessibility_criteria.map((crit, index) => (
+                                <li key={index}>
+                                    <span className="criteria-status">
+                                        {crit.value === 'так' ? '✅' : '❌'}
+                                    </span>
+                                    <span className="criteria-text">
+                                        {crit.title.replace(/^\d+\)\s*/, '')}
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    </details>
+                </section>
+            )}
+          </>
+        )}
       </section>
-     <ReviewSection placeId={place.id} />
+
+      <ReviewSection placeId={Number(id)} />
     </main>
   );
 }

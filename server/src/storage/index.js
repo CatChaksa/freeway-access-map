@@ -1,15 +1,37 @@
 import { pool } from '../db/index.js';
 
 export const storage = {
-    getAll: async (page = 1, limit = 10) => {
+        getAll: async (page = 1, limit = 10, accessibility = 'all', search = '') => {
         const offset = (page - 1) * limit;
         
-        const result = await pool.query(
-            'SELECT * FROM places ORDER BY id LIMIT $1 OFFSET $2',
-            [limit, offset]
-        );
-        
-        const countResult = await pool.query('SELECT COUNT(*) FROM places');
+        let query = 'SELECT * FROM places';
+        let countQuery = 'SELECT COUNT(*) FROM places';
+        let conditions = [];
+        let params = [];
+        let countParams = [];
+
+        if (accessibility !== 'all') {
+            conditions.push(`accessibility = $${params.length + 1}`);
+            params.push(accessibility);
+            countParams.push(accessibility);
+        }
+
+        if (search) {
+            conditions.push(`(name ILIKE $${params.length + 1} OR address ILIKE $${params.length + 1})`);
+            params.push(`%${search}%`);
+            countParams.push(`%${search}%`);
+        }
+
+        if (conditions.length > 0) {
+            query += ' WHERE ' + conditions.join(' AND ');
+            countQuery += ' WHERE ' + conditions.join(' AND ');
+        }
+
+        query += ` ORDER BY id LIMIT $${params.length + 1} OFFSET $${params.length + 2}`;
+        params.push(limit, offset);
+
+        const result = await pool.query(query, params);
+        const countResult = await pool.query(countQuery, countParams);
         const total = parseInt(countResult.rows[0].count);
 
         return {
@@ -45,15 +67,20 @@ export const storage = {
     update: async (id, updatedPlace) => {
         const {
             name, address, accessibility, accessibilityLabel,
-            hours, image, description, hasRamp, hasElevator, hasAccessibleToilet
+            hours, image, description, hasRamp, hasElevator, hasAccessibleToilet,
+            region, city, website, accessibility_criteria // <-- Додаємо
         } = updatedPlace;
 
         const result = await pool.query(
             `UPDATE places SET 
             name = $1, address = $2, accessibility = $3, accessibility_label = $4, 
-            hours = $5, image = $6, description = $7, has_ramp = $8, has_elevator = $9, has_accessible_toilet = $10 
-            WHERE id = $11 RETURNING *`,
-            [name, address, accessibility, accessibilityLabel, hours, image, description, hasRamp, hasElevator, hasAccessibleToilet, id]
+            hours = $5, image = $6, description = $7, has_ramp = $8, has_elevator = $9, 
+            has_accessible_toilet = $10, region = $11, city = $12, website = $13,
+            accessibility_criteria = $14
+            WHERE id = $15 RETURNING *`,
+            [name, address, accessibility, accessibilityLabel, hours, image, description, 
+             hasRamp, hasElevator, hasAccessibleToilet, region, city, website, 
+             JSON.stringify(accessibility_criteria), id]
         );
         return result.rows[0];
     },

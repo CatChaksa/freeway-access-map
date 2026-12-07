@@ -36,14 +36,14 @@ function Modal({ place, onClose }: ModalProps) {
         <img className="modal__image" src={`/freeway-access-map/${place.image}`} alt={`Фото: ${place.name}`} />
         <h2 className="modal__title">{place.name}</h2>
         <p className="modal__address"><strong>Адреса:</strong> {place.address}</p>
-        <p className="modal__access"><strong>Рівень доступності:</strong> {place.accessibilityLabel}</p>
-        <p className="modal__hours"><strong>Години роботи:</strong> {place.hours}</p>
-        <p className="modal__description">{place.description}</p>
-        <ul className="modal__features">
-          <li>{place.hasRamp ? '✅' : '❌'} Пандус</li>
-          <li>{place.hasElevator ? '✅' : '❌'} Ліфт</li>
-          <li>{place.hasAccessibleToilet ? '✅' : '❌'} Доступний туалет</li>
-        </ul>
+        <p className="modal__address"><strong>Область:</strong> {place.region || '—'}</p>
+        <p className="modal__address"><strong>Місто:</strong> {place.city || '—'}</p>
+        <p className="modal__access">
+            <strong>Тип:</strong> {place.description ? place.description.split('Рейтинг')[0].replace('Тип: ', '').trim() : '—'}
+        </p>
+        <p className="modal__access">
+            <strong>Рейтинг:</strong> {place.description ? (place.description.split('Рейтинг доступності: ')[1] || '—') : '—'}
+        </p>
       </article>
     </dialog>
   );

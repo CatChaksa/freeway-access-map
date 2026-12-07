@@ -476,6 +476,7 @@ th {
     border-left-color: var(--color-danger);
 }
 
+/* ===== СТОРІНКА ДЕТАЛЕЙ ===== */
 .place-detail {
     background: var(--color-surface);
     padding: var(--space-xl);
@@ -493,13 +494,200 @@ th {
     margin-bottom: var(--space-lg);
 }
 
-.place-detail h2 {
-    color: var(--color-heading);
+.place-detail__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
     margin-bottom: var(--space-md);
+}
+
+.place-detail__header h2 {
+    color: var(--color-heading);
+    margin: 0;
+}
+
+.edit-btn {
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 50%;
+    transition: background 0.2s;
+}
+
+.edit-btn:hover {
+    background: var(--color-primary-50);
 }
 
 .place-detail p {
     margin-bottom: var(--space-sm);
+    font-size: var(--font-size-base);
+    color: var(--color-text);
+}
+
+/* ===== АКОРДЕОН ДЛЯ ДЕТАЛЕЙ ДОСТУПНОСТІ ===== */
+.accessibility-details {
+    margin-top: var(--space-xl);
+    padding: var(--space-md);
+    background: var(--color-bg);
+    border-radius: var(--radius-md);
+}
+
+.accessibility-summary {
+    cursor: pointer;
+    font-size: var(--font-size-lg);
+    color: var(--color-heading);
+    padding: var(--space-sm) 0;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.accessibility-summary::after {
+    content: '▼';
+    font-size: 0.8rem;
+    transition: transform 0.3s;
+}
+
+details[open] .accessibility-summary::after {
+    transform: rotate(180deg);
+}
+
+.criteria-count {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    margin-left: var(--space-sm);
+}
+
+.criteria-list {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-md);
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.criteria-list li {
+    display: flex;
+    gap: 10px;
+    padding: var(--space-xs) 0;
+    font-size: var(--font-size-sm);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.criteria-list li:last-child {
+    border-bottom: none;
+}
+
+.criteria-status {
+    flex-shrink: 0;
+}
+
+/* ===== ФОРМА РЕДАГУВАННЯ ===== */
+.edit-criteria {
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    margin-bottom: var(--space-md);
+    max-height: 400px;
+    overflow-y: auto; 
+}
+
+.criteria-edit-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.criteria-edit-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: var(--space-sm) 0;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.criteria-edit-item:last-child {
+    border-bottom: none;
+}
+
+.criteria-toggle {
+    background: transparent;
+    border: none;
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+.criteria-title {
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    line-height: 1.4;
+}
+
+.add-criteria-section {
+    margin-top: var(--space-lg);
+    padding-top: var(--space-md);
+    border-top: none;
+    background: transparent; 
+    box-shadow: none;
+}
+
+.add-criteria-form {
+    display: flex;
+    gap: 10px;
+    margin-top: var(--space-sm);
+    background: transparent;
+    box-shadow: none; 
+    padding: 0;
+}
+
+.add-criteria-form input {
+    flex-grow: 1;
+    padding: 8px 12px;
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-text);
+}
+
+.add-criteria-form button {
+    background: var(--color-primary-800);
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: var(--space-lg);
+    background: transparent;
+    box-shadow: none;
+    padding: 0;
+}
+
+.form-actions button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.form-actions button[type="submit"] {
+    background: var(--color-primary-800);
+    color: white;
+}
+
+.form-actions button[type="button"] {
+    background: var(--color-border);
+    color: var(--color-text);
 }
 
 /* ===== МОДАЛЬНЕ ВІКНО ===== */
@@ -711,6 +899,123 @@ th {
 
 [data-theme="dark"] .back-link:hover {
     background: var(--color-neutral-700);
+}
+
+/* ===== ПАГІНАЦІЯ ===== */
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 30px;
+    padding: 20px;
+    background: var(--color-surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+}
+
+.page-btn {
+    background: var(--color-primary-800);
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    font-weight: 600;
+    font-size: var(--font-size-sm);
+    transition: background 0.3s;
+}
+
+.page-btn:hover:not(:disabled) {
+    background: var(--color-primary-900);
+}
+
+.page-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.page-info {
+    font-weight: 600;
+    color: var(--color-heading);
+    margin: 0 10px;
+}
+
+/* ===== ФОРМА РЕДАГУВАННЯ ===== */
+.edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    background: var(--color-surface);
+    padding: 20px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.edit-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-weight: 500;
+}
+
+.edit-form input,
+.edit-form textarea {
+    padding: 10px;
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-family: inherit;
+    font-size: var(--font-size-base);
+    background: var(--color-bg);
+    color: var(--color-text);
+}
+
+.form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.form-actions button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: var(--radius-full);
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.form-actions button[type="submit"] {
+    background: var(--color-primary-800);
+    color: white;
+}
+
+.form-actions button[type="button"] {
+    background: var(--color-border);
+    color: var(--color-text);
+}
+
+.edit-btn {
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 50%;
+    transition: background 0.2s;
+}
+
+.edit-btn:hover {
+    background: var(--color-primary-50);
+}
+
+.place-detail__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
 }
 
 /* ===== СТОРІНКА КАРТИ ===== */
