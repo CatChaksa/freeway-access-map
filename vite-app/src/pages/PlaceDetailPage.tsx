@@ -52,9 +52,9 @@ function PlaceDetailPage() {
         ) : (
           <>
             <img 
-              src={`/freeway-access-map/images/${place.image && place.image !== 'images/placeholder.jpg' ? place.image : 'placeholder1.jpg'}`} 
-              alt={place.name} 
-              className="place-detail__image" 
+                src={`http://localhost:3000/${place.image && place.image !== 'images/placeholder.jpg' ? place.image : 'images/placeholder1.jpg'}`} 
+                alt={place.name} 
+                className="place-detail__image" 
             />
             <header className="place-detail__header">
                 <h2>{place.name}</h2>

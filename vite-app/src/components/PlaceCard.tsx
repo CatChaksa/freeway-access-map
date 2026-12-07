@@ -16,9 +16,16 @@ const PLACEHOLDERS = ['placeholder1.jpg', 'placeholder2.jpg', 'placeholder3.jpg'
 
 function PlaceCard({ place, onOpen }: PlaceCardProps) {
 
-  const imageName = (place.image && place.image !== 'images/placeholder.jpg') 
-    ? place.image 
-    : PLACEHOLDERS[place.id % PLACEHOLDERS.length];
+  const isPlaceholder = !place.image || place.image === 'images/placeholder.jpg';
+  
+  const imageName = isPlaceholder 
+    ? PLACEHOLDERS[place.id % PLACEHOLDERS.length] 
+    : place.image;
+
+  
+  const imageUrl = isPlaceholder 
+    ? `/freeway-access-map/images/${imageName}` 
+    : `http://localhost:3000/${imageName}`; 
 
   return (
     <article
@@ -34,8 +41,9 @@ function PlaceCard({ place, onOpen }: PlaceCardProps) {
         }
       }}
     >
+
       <img 
-        src={`/freeway-access-map/images/${imageName}`} 
+        src={imageUrl} 
         alt={`Фото: ${place.name}`} 
         width="300" 
         height="200" 

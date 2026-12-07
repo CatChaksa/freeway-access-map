@@ -33,7 +33,11 @@ function Modal({ place, onClose }: ModalProps) {
     >
       <article className="modal__content">
         <button className="modal__close" type="button" aria-label="Закрити" onClick={onClose}>✕</button>
-        <img className="modal__image" src={`/freeway-access-map/${place.image}`} alt={`Фото: ${place.name}`} />
+        <img 
+            className="modal__image" 
+            src={`http://localhost:3000/${place.image && place.image !== 'images/placeholder.jpg' ? place.image : 'images/placeholder1.jpg'}`} 
+            alt={`Фото: ${place.name}`} 
+        />
         <h2 className="modal__title">{place.name}</h2>
         <p className="modal__address"><strong>Адреса:</strong> {place.address}</p>
         <p className="modal__address"><strong>Область:</strong> {place.region || '—'}</p>
