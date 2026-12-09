@@ -18,17 +18,18 @@ const PLACEHOLDERS = ['placeholder1.jpg', 'placeholder2.jpg', 'placeholder3.jpg'
 
 function PlaceCard({ place, onOpen }: PlaceCardProps) {
 
-  const isPlaceholder = !place.image || place.image === 'images/placeholder.jpg';
-  
+    const isPlaceholder = !place.image || place.image === 'images/placeholder.jpg';
+  const isExternalUrl = place.image && place.image.startsWith('http');
+
   const imageName = isPlaceholder 
     ? PLACEHOLDERS[place.id % PLACEHOLDERS.length] 
     : place.image;
 
-  
   const imageUrl = isPlaceholder 
-    ? `/freeway-access-map/images/${imageName}` 
-    : `${API_URL}/${imageName}`; 
-
+    ? `/images/${imageName}`
+    : isExternalUrl 
+      ? place.image
+      : `${API_URL}/${imageName}`;
   return (
     <article
       className={`place-card ${STATUS_CLASS[place.accessibility] || ''}`}

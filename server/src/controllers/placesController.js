@@ -1,4 +1,5 @@
 import { placesService } from '../services/placesService.js';
+import { supabase } from '../config/supabase.js';
 
 export const placesController = {
     getAll: async (req, res) => {
@@ -35,16 +36,32 @@ export const placesController = {
     update: async (req, res) => {
         try {
             let imagePath = req.body.image;
+
             if (req.file) {
-                imagePath = `uploads/${req.file.filename}`;
+                const fileExt = req.file.originalname.split('.').pop();
+                const fileName = `place-${req.params.id}-${Date.now()}.${fileExt}`;
+
+                const { data, error } = await supabase.storage
+                    .from('places')
+                    .upload(fileName, req.file.buffer, {
+                        contentType: req.file.mimetype,
+                    });
+
+                if (error) {
+                    console.error('Помилка Supabase:', error);
+                    return res.status(500).json({ error: 'Помилка завантаження фото' });
+                }
+
+                const { data: publicUrlData } = supabase.storage
+                    .from('places')
+                    .getPublicUrl(fileName);
+
+                imagePath = publicUrlData.publicUrl;
             }
 
             const updatedData = { 
                 ...req.body, 
                 image: imagePath,
-                hasRamp: req.body.hasRamp === 'true',
-                hasElevator: req.body.hasElevator === 'true',
-                hasAccessibleToilet: req.body.hasAccessibleToilet === 'true',
                 accessibility_criteria: req.body.accessibility_criteria 
                     ? JSON.parse(req.body.accessibility_criteria) 
                     : []

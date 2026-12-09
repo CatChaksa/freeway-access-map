@@ -33,10 +33,14 @@ function PlaceDetailPage() {
   if (error) return <p className="places-state places-state--error">❌ {error}</p>;
   if (!place) return null;
 
-  const isPlaceholder = !place.image || place.image === 'images/placeholder.jpg';
+    const isPlaceholder = !place.image || place.image === 'images/placeholder.jpg';
+  const isExternalUrl = place.image && place.image.startsWith('http');
+
   const imageUrl = isPlaceholder 
-    ? `/freeway-access-map/images/placeholder1.jpg`
-    : `${API_URL}/${place.image}`;
+    ? `/images/placeholder1.jpg` 
+    : isExternalUrl 
+      ? place.image 
+      : `${API_URL}/${place.image}`;
 
   const token = localStorage.getItem('token');
 

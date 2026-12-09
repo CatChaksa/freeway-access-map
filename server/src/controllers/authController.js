@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 
 const ADMIN_LOGIN = 'admin';
-const ADMIN_PASSWORD_PLAIN = 'admin123';
+const ADMIN_PASSWORD_PLAIN = 'freewayadmin123';
 
 export const login = async (req, res) => {
   const { username, password } = req.body;
