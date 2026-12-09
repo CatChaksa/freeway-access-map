@@ -7,8 +7,9 @@ import './db/index.js';
 
 const app = express();
 
-app.use(cors({ origin: config.clientUrl }));
-
+app.use(cors({
+  origin: process.env.CLIENT_URL.split(',').map(url => url.trim())
+}));
 app.use(express.json());
 
 app.use('/uploads', express.static('uploads'));
