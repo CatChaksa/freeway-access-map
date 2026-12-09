@@ -51,15 +51,15 @@ export const storage = {
     create: async (newPlace) => {
         const {
             name, address, accessibility, accessibilityLabel,
-            hours, image, description, hasRamp, hasElevator, hasAccessibleToilet
+            hours, image, description, region, city, website, accessibility_criteria
         } = newPlace;
 
         const result = await pool.query(
             `INSERT INTO places 
-            (name, address, accessibility, accessibility_label, hours, image, description, has_ramp, has_elevator, has_accessible_toilet) 
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) 
+            (name, address, accessibility, accessibility_label, hours, image, description, region, city, website, accessibility_criteria) 
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) 
             RETURNING *`,
-            [name, address, accessibility, accessibilityLabel, hours, image, description, hasRamp, hasElevator, hasAccessibleToilet]
+            [name, address, accessibility, accessibilityLabel, hours, image, description, region, city, website, JSON.stringify(accessibility_criteria)]
         );
         return result.rows[0];
     },
@@ -67,20 +67,16 @@ export const storage = {
     update: async (id, updatedPlace) => {
         const {
             name, address, accessibility, accessibilityLabel,
-            hours, image, description, hasRamp, hasElevator, hasAccessibleToilet,
-            region, city, website, accessibility_criteria // <-- Додаємо
+            hours, image, description, region, city, website, accessibility_criteria
         } = updatedPlace;
 
         const result = await pool.query(
             `UPDATE places SET 
             name = $1, address = $2, accessibility = $3, accessibility_label = $4, 
-            hours = $5, image = $6, description = $7, has_ramp = $8, has_elevator = $9, 
-            has_accessible_toilet = $10, region = $11, city = $12, website = $13,
-            accessibility_criteria = $14
-            WHERE id = $15 RETURNING *`,
-            [name, address, accessibility, accessibilityLabel, hours, image, description, 
-             hasRamp, hasElevator, hasAccessibleToilet, region, city, website, 
-             JSON.stringify(accessibility_criteria), id]
+            hours = $5, image = $6, description = $7, region = $8, city = $9, website = $10,
+            accessibility_criteria = $11
+            WHERE id = $12 RETURNING *`,
+            [name, address, accessibility, accessibilityLabel, hours, image, description, region, city, website, JSON.stringify(accessibility_criteria), id]
         );
         return result.rows[0];
     },

@@ -1,5 +1,5 @@
 import { placesService } from '../services/placesService.js';
-import { supabase } from '../config/supabase.js';
+import cloudinary from '../config/cloudinary.js';
 
 export const placesController = {
     getAll: async (req, res) => {
@@ -27,9 +27,37 @@ export const placesController = {
     },
     create: async (req, res) => {
         try {
-            const newPlace = await placesService.createPlace(req.body);
+            let imagePath = req.body.image || 'images/placeholder.jpg';
+
+            if (req.file) {
+                try {
+                    const result = await new Promise((resolve, reject) => {
+                        const uploadStream = cloudinary.uploader.upload_stream(
+                            { folder: 'freeway_places' },
+                            (error, result) => {
+                                if (error) reject(error);
+                                else resolve(result);
+                            }
+                        );
+                        uploadStream.end(req.file.buffer);
+                    });
+                    imagePath = result.secure_url;
+                } catch (error) {
+                    console.error('Помилка Cloudinary:', error);
+                    return res.status(500).json({ error: 'Помилка завантаження фото' });
+                }
+            }
+
+            const newPlace = await placesService.createPlace({
+                ...req.body,
+                image: imagePath,
+                accessibility_criteria: req.body.accessibility_criteria 
+                    ? JSON.parse(req.body.accessibility_criteria) 
+                    : []
+            });
             res.status(201).json(newPlace);
         } catch (error) {
+            console.error(error);
             res.status(500).json({ error: 'Помилка сервера' });
         }
     },
@@ -38,25 +66,22 @@ export const placesController = {
             let imagePath = req.body.image;
 
             if (req.file) {
-                const fileExt = req.file.originalname.split('.').pop();
-                const fileName = `place-${req.params.id}-${Date.now()}.${fileExt}`;
-
-                const { data, error } = await supabase.storage
-                    .from('places')
-                    .upload(fileName, req.file.buffer, {
-                        contentType: req.file.mimetype,
+                try {
+                    const result = await new Promise((resolve, reject) => {
+                        const uploadStream = cloudinary.uploader.upload_stream(
+                            { folder: 'freeway_places' },
+                            (error, result) => {
+                                if (error) reject(error);
+                                else resolve(result);
+                            }
+                        );
+                        uploadStream.end(req.file.buffer);
                     });
-
-                if (error) {
-                    console.error('Помилка Supabase:', error);
+                    imagePath = result.secure_url;
+                } catch (error) {
+                    console.error('Помилка Cloudinary:', error);
                     return res.status(500).json({ error: 'Помилка завантаження фото' });
                 }
-
-                const { data: publicUrlData } = supabase.storage
-                    .from('places')
-                    .getPublicUrl(fileName);
-
-                imagePath = publicUrlData.publicUrl;
             }
 
             const updatedData = { 
