@@ -6,6 +6,7 @@ import PlacesPage from './pages/PlacesPage';
 import MapPage from './pages/MapPage';
 import AddPlacePage from './pages/AddPlacePage';
 import PlaceDetailPage from './pages/PlaceDetailPage';
+import LoginPage from './pages/LoginPage';
 
 function App() {
   return (
@@ -17,6 +18,7 @@ function App() {
         <Route path="/place/:id" element={<PlaceDetailPage />} /> 
         <Route path="/map" element={<MapPage />} />
         <Route path="/add-place" element={<AddPlacePage />} />
+        <Route path="/login" element={<LoginPage />} />
       </Routes>
       <Footer />
     </>

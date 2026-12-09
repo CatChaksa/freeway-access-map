@@ -73,20 +73,16 @@ async function importAdvanced() {
                 }
             }
 
-            let hasRamp = false;
-            let hasElevator = false;
-            let hasToilet = false;
-
             const type = props.kind || 'Заклад';
             const description = `Тип: ${type}. Рейтинг доступності: ${props.rating || 'немає'}`;
 
             await pool.query(
                 `INSERT INTO places 
-                (name, address, accessibility, accessibility_label, hours, image, description, has_ramp, has_elevator, has_accessible_toilet, lat, lng, region, city, website, accessibility_criteria) 
-                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
+                (name, address, accessibility, accessibility_label, hours, image, description, lat, lng, region, city, website, accessibility_criteria) 
+                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)`,
                 [
                     name, address, accessibility, accessibilityLabel, 'Не вказано', 'images/placeholder.jpg', 
-                    description, hasRamp, hasElevator, hasToilet, lat, lon, region, city, website,
+                    description, lat, lon, region, city, website,
                     JSON.stringify(accessibilityCriteria)
                 ]
             );

@@ -46,7 +46,8 @@ function PlaceCard({ place, onOpen }: PlaceCardProps) {
         src={imageUrl} 
         alt={`Фото: ${place.name}`} 
         width="300" 
-        height="200" 
+        height="200"
+        loading="lazy"
       />
       <h3>{place.name}</h3>
       <p><strong>Адреса:</strong> {place.address}</p>

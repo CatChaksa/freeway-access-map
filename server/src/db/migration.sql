@@ -7,10 +7,13 @@ CREATE TABLE IF NOT EXISTS places (
     hours VARCHAR(100),
     image VARCHAR(255),
     description TEXT,
-    has_ramp BOOLEAN DEFAULT FALSE,
-    has_elevator BOOLEAN DEFAULT FALSE,
-    has_accessible_toilet BOOLEAN DEFAULT FALSE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    lat NUMERIC(10,8),
+    lng NUMERIC(11,8),
+    region VARCHAR(255),
+    city VARCHAR(255),
+    website VARCHAR(255),
+    accessibility_criteria JSONB
 );
 
 CREATE TABLE IF NOT EXISTS reviews (
@@ -21,3 +24,9 @@ CREATE TABLE IF NOT EXISTS reviews (
     comment TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE INDEX IF NOT EXISTS idx_places_accessibility ON places(accessibility);
+CREATE INDEX IF NOT EXISTS idx_places_name ON places(name);
+
+CREATE INDEX IF NOT EXISTS idx_reviews_place_id ON reviews(place_id);
+CREATE INDEX IF NOT EXISTS idx_reviews_created_at ON reviews(created_at);

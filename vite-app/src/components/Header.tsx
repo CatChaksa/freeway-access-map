@@ -34,6 +34,7 @@ function Header() {
           <li><Link to="/places" onClick={toggleMenu}>Місця</Link></li>
           <li><Link to="/map" onClick={toggleMenu}>Карта</Link></li>
           <li><Link to="/add-place" onClick={toggleMenu}>Додати місце</Link></li>
+          <li><Link to="/login" onClick={toggleMenu}>Увійти</Link></li>
         </ul>
       </nav>
 

@@ -70,16 +70,27 @@ function EditPlaceForm({ place, onSave, onCancel }: EditPlaceFormProps) {
     }
 
     try {
+      const token = localStorage.getItem('token');
+
       const response = await fetch(`http://localhost:3000/api/places/${place.id}`, {
         method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}` 
+        },
         body: formData,
       });
 
-      if (!response.ok) throw new Error('Помилка збереження');
+      if (!response.ok) {
+        if (response.status === 401 || response.status === 403) {
+          throw new Error('Ви не авторизовані. Увійдіть як адміністратор.');
+        }
+        throw new Error('Помилка збереження');
+      }
+      
       const updated = await response.json();
       onSave(updated);
     } catch (error) {
-      alert('Не вдалося зберегти зміни');
+      alert(error instanceof Error ? error.message : 'Не вдалося зберегти зміни');
     }
   };
 

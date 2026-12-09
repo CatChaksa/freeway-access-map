@@ -22,6 +22,11 @@ function Modal({ place, onClose }: ModalProps) {
 
   if (!place) return null;
 
+  const isPlaceholder = !place.image || place.image === 'images/placeholder.jpg';
+  const imageUrl = isPlaceholder 
+    ? `/freeway-access-map/images/placeholder1.jpg` 
+    : `http://localhost:3000/${place.image}`;
+
   return (
     <dialog 
       ref={dialogRef} 
@@ -33,11 +38,14 @@ function Modal({ place, onClose }: ModalProps) {
     >
       <article className="modal__content">
         <button className="modal__close" type="button" aria-label="Закрити" onClick={onClose}>✕</button>
+
         <img 
             className="modal__image" 
-            src={`http://localhost:3000/${place.image && place.image !== 'images/placeholder.jpg' ? place.image : 'images/placeholder1.jpg'}`} 
-            alt={`Фото: ${place.name}`} 
+            src={imageUrl} 
+            alt={`Фото: ${place.name}`}
+            loading="lazy"
         />
+        
         <h2 className="modal__title">{place.name}</h2>
         <p className="modal__address"><strong>Адреса:</strong> {place.address}</p>
         <p className="modal__address"><strong>Область:</strong> {place.region || '—'}</p>

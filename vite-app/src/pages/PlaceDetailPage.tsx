@@ -31,7 +31,12 @@ function PlaceDetailPage() {
   if (error) return <p className="places-state places-state--error">❌ {error}</p>;
   if (!place) return null;
 
+  const isPlaceholder = !place.image || place.image === 'images/placeholder.jpg';
+  const imageUrl = isPlaceholder 
+    ? `/freeway-access-map/images/placeholder1.jpg`
+    : `http://localhost:3000/${place.image}`;
 
+  const token = localStorage.getItem('token');
 
   return (
     <main>
@@ -52,15 +57,19 @@ function PlaceDetailPage() {
         ) : (
           <>
             <img 
-                src={`http://localhost:3000/${place.image && place.image !== 'images/placeholder.jpg' ? place.image : 'images/placeholder1.jpg'}`} 
+                src={imageUrl} 
                 alt={place.name} 
-                className="place-detail__image" 
+                className="place-detail__image"
+                loading="lazy"
             />
             <header className="place-detail__header">
                 <h2>{place.name}</h2>
-                <button className="edit-btn" onClick={() => setIsEditing(true)} title="Редагувати">
-                    ✏️
-                </button>
+
+                {token && (
+                    <button className="edit-btn" onClick={() => setIsEditing(true)} title="Редагувати">
+                        ✏️
+                    </button>
+                )}
             </header>
             
             <p><strong>Адреса:</strong> {place.address}</p>
