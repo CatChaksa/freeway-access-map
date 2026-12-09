@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { type Place, type AccessibilityCriteria } from '../types';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
 interface EditPlaceFormProps {
   place: Place;
   onSave: (updatedPlace: Place) => void;
@@ -72,7 +74,7 @@ function EditPlaceForm({ place, onSave, onCancel }: EditPlaceFormProps) {
     try {
       const token = localStorage.getItem('token');
 
-      const response = await fetch(`http://localhost:3000/api/places/${place.id}`, {
+      const response = await fetch(`${API_URL}/api/places/${place.id}`, {
         method: 'PUT',
         headers: {
           'Authorization': `Bearer ${token}` 

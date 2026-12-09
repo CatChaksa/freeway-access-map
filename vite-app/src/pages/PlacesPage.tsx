@@ -4,6 +4,8 @@ import Filter from '../components/Filter';
 import PlaceList from '../components/PlaceList';
 import Modal from '../components/Modal';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
 function PlacesPage() {
   const [places, setPlaces] = useState<Place[]>([]);
   const [loading, setLoading] = useState(true);
@@ -28,7 +30,7 @@ function PlacesPage() {
     async function loadData() {
       setLoading(true);
       try {
-        const url = `http://localhost:3000/api/places?page=${page}&limit=10&accessibility=${accessibility}&search=${search}`;
+        const url = `${API_URL}/api/places?page=${page}&limit=10&accessibility=${accessibility}&search=${search}`;
         const response = await fetch(url, { signal: controller.signal });
         
         if (!response.ok) throw new Error('Помилка завантаження');

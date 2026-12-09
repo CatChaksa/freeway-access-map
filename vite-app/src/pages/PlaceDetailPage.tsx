@@ -4,6 +4,8 @@ import { type Place } from '../types';
 import EditPlaceForm from '../components/EditPlaceForm';
 import ReviewSection from '../components/ReviewSection';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
 function PlaceDetailPage() {
   const { id } = useParams<{ id: string }>();
   const [place, setPlace] = useState<Place | null>(null);
@@ -14,7 +16,7 @@ function PlaceDetailPage() {
   useEffect(() => {
     async function loadPlace() {
       try {
-        const response = await fetch(`http://localhost:3000/api/places/${id}`);
+        const response = await fetch(`${API_URL}/api/places/${id}`);
         if (!response.ok) throw new Error('Помилка завантаження');
         const data: Place = await response.json();
         setPlace(data);
@@ -34,7 +36,7 @@ function PlaceDetailPage() {
   const isPlaceholder = !place.image || place.image === 'images/placeholder.jpg';
   const imageUrl = isPlaceholder 
     ? `/freeway-access-map/images/placeholder1.jpg`
-    : `http://localhost:3000/${place.image}`;
+    : `${API_URL}/${place.image}`;
 
   const token = localStorage.getItem('token');
 

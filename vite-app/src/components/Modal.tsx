@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { type Place } from '../types';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
 interface ModalProps {
   place: Place | null;
   onClose: () => void;
@@ -25,7 +27,7 @@ function Modal({ place, onClose }: ModalProps) {
   const isPlaceholder = !place.image || place.image === 'images/placeholder.jpg';
   const imageUrl = isPlaceholder 
     ? `/freeway-access-map/images/placeholder1.jpg` 
-    : `http://localhost:3000/${place.image}`;
+    : `${API_URL}/${place.image}`;
 
   return (
     <dialog 

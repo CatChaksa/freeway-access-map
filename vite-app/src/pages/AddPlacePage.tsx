@@ -62,8 +62,7 @@ function AddPlacePage() {
       <p className="page-description">Заповніть форму, щоб додати нове місце до карти доступності.</p>
 
       <form onSubmit={handleSubmit} className="add-place-form" noValidate>
-        
-        {/* Блок 1: Основна інформація */}
+
         <fieldset>
           <legend>Основна інформація</legend>
 
@@ -87,7 +86,6 @@ function AddPlacePage() {
           {errors.type && <span className="error-message">{errors.type}</span>}
         </fieldset>
 
-        {/* Блок 2: Загальний рівень доступності */}
         <fieldset>
           <legend>Загальний рівень доступності *</legend>
           {errors.accessibility && <span className="error-message">{errors.accessibility}</span>}
@@ -106,7 +104,6 @@ function AddPlacePage() {
           </label>
         </fieldset>
 
-        {/* Блок 3: Що саме є на місці? */}
         <fieldset>
           <legend>Що саме є на місці?</legend>
           <label className="checkbox-label">
@@ -127,7 +124,6 @@ function AddPlacePage() {
           </label>
         </fieldset>
 
-        {/* Блок 4: Додаткова інформація */}
         <fieldset>
           <legend>Додаткова інформація</legend>
 
@@ -152,7 +148,6 @@ function AddPlacePage() {
           <input type="file" id="photo" name="photo" accept="image/*" />
         </fieldset>
 
-        {/* Блок 5: Ваші контакти */}
         <fieldset>
           <legend>Ваші контакти</legend>
 

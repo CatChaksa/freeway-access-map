@@ -1,6 +1,8 @@
 import { type Place } from '../types';
 import { Link } from 'react-router-dom';
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'; 
+
 interface PlaceCardProps {
   place: Place;
   onOpen: (place: Place) => void;
@@ -25,7 +27,7 @@ function PlaceCard({ place, onOpen }: PlaceCardProps) {
   
   const imageUrl = isPlaceholder 
     ? `/freeway-access-map/images/${imageName}` 
-    : `http://localhost:3000/${imageName}`; 
+    : `${API_URL}/${imageName}`; 
 
   return (
     <article
