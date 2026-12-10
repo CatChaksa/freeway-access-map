@@ -50,6 +50,7 @@ FreeWay — це вебпроєкт, мета якого — створити є
 ## Змінні середовища (без значень)
 
 | Змінна | Призначення | Приклад (для .env.example) |
+|---|---|---|
 | PORT | Порт, на якому працює сервер | 3000 |
 | CLIENT_URL | Адреса клієнтської частини (для налаштування CORS) | 'http://localhost:5173' |
 | DATABASE_URL | Рядок підключення до бази даних PostgreSQL | 'postgresql://postgres:YOUR_PASSWORD@localhost:5432/freeway_db' |
@@ -64,6 +65,7 @@ FreeWay — це вебпроєкт, мета якого — створити є
 ## Опис маршрутів API
 
 | Метод |	Шлях |	Параметри |	Формат відповіді |Статуси |
+|---|---|---|---|---|
 | GET	| /api/places |	page, limit, accessibility, search |	JSON (масив місць, загальна кількість, сторінки) |	200, 500|
 | GET |	/api/places/:id |	id (число) |	JSON (об'єкт місця) |	200, 404, 500 |
 | POST |	/api/places |	Тіло: name, address, accessibility, description, hours, website, image (файл) |	JSON (створене місце) |	201, 400, 401, 500 |
